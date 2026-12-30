@@ -55,6 +55,9 @@ return {
 		config = function()
 			require("themery").setup({
 				themes = {
+					"evangelion",
+					"evangelion-magi",
+					"evangelion-unit02",
 					"tokyonight-night",
 					"tokyonight-storm",
 					"tokyonight-moon",

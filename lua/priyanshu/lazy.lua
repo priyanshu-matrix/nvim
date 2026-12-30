@@ -30,7 +30,12 @@ require("lazy").setup({
 	-- colorscheme that will be used when installing plugins.
 	install = {
 		missing = true,
-		colorscheme = { "catpuccin" },
+		colorscheme = { "evangelion", "tokyonight" },
+	},
+	ui = {
+		border = { "┏", "━", "┓", "┃", "┛", "━", "┗", "┃" },
+		title = " ◢◤ NERV // MODULE REGISTRY (LAZY) ◢◤ ",
+		title_pos = "center",
 	},
 	-- automatically check for plugin updates
 	change_detection = { enabled = true, notify = false },

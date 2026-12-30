@@ -42,6 +42,12 @@ return {
 			silent = true,
 			desc = "CompetiTest: Run tests",
 		})
+		map("n", "<leader>scr", function()
+			require("priyanshu.evangelion.magi_compile").run()
+		end, {
+			silent = true,
+			desc = "CompetiTest: MAGI 3-AI Deliberation Compile & Run",
+		})
 		map("n", "<leader>cx", "<cmd>CompetiTest delete_testcase<cr>", {
 			silent = true,
 			desc = "CompetiTest: Run tests",

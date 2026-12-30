@@ -2,13 +2,16 @@ local M = {}
 
 local state_file = vim.fn.stdpath("data") .. "/theme_state"
 
+local CURRENT_PRESET_EPOCH = "nerv-magi-v1"
+
 local defaults = {
-	colorscheme = "tokyonight",
-	transparent = true,
+	colorscheme = "evangelion",
+	transparent = false,
 	-- Separate preferences for each system appearance mode.
 	-- When nil, falls back to `colorscheme` for the first run.
-	dark_theme = nil,
-	light_theme = nil,
+	dark_theme = "evangelion",
+	light_theme = "evangelion",
+	preset_epoch = CURRENT_PRESET_EPOCH,
 }
 
 local state = vim.deepcopy(defaults)
@@ -25,7 +28,7 @@ local transparent_groups = {
 	"NormalNC",
 	-- "NormalFloat",
 	"FloatBorder",
-	"FloatTitle",
+	-- "FloatTitle",
 	-- "SignColumn",
 	-- "LineNr",
 	-- "CursorLineNr",
@@ -165,20 +168,17 @@ function M.load()
 		local ok, decoded = pcall(vim.json.decode, content)
 
 		if ok and decoded then
-			state = vim.tbl_extend("force", defaults, decoded)
-		end
-	else
-		-- If theme_state doesn't exist yet, sync with Themery state file if available
-		local themery_state_file = vim.fn.stdpath("data") .. "/themery/state.json"
-		local tf = io.open(themery_state_file, "r")
-		if tf then
-			local tcontent = tf:read("*a")
-			tf:close()
-			local tok, tdecoded = pcall(vim.json.decode, tcontent)
-			if tok and tdecoded and tdecoded.colorscheme then
-				state.colorscheme = tdecoded.colorscheme
+			if decoded.preset_epoch ~= CURRENT_PRESET_EPOCH then
+				state = vim.deepcopy(defaults)
+				M.save()
+			else
+				state = vim.tbl_extend("force", defaults, decoded)
 			end
 		end
+	else
+		-- Persist the Evangelion default preset on first run.
+		state = vim.deepcopy(defaults)
+		M.save()
 	end
 
 	-- Determine current system appearance before applying so the right slot

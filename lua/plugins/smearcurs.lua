@@ -23,7 +23,7 @@ return {
 
 		smear_insert_mode = true,
 
-		cursor_color = "#ff4000",
+		cursor_color = "Cursor",
 
 		particles_enabled = true,
 
@@ -71,17 +71,26 @@ return {
 
 		-- Set the actual cursor color to match the fire animation when idle
 
+		local evangelion_cursors = {
+			["evangelion"] = "#39ff14",
+			["evangelion-magi"] = "#ff9830",
+			["evangelion-unit02"] = "#ff2e38",
+		}
+
 		local set_cursor_color = function()
+			local col = evangelion_cursors[vim.g.colors_name] or "#ff4000"
 
-			vim.api.nvim_set_hl(0, "Cursor", { bg = "#ff4000", fg = "#000000" })
+			vim.api.nvim_set_hl(0, "Cursor", { bg = col, fg = "#000000" })
 
-			vim.api.nvim_set_hl(0, "TermCursor", { bg = "#ff4000", fg = "#000000" })
+			vim.api.nvim_set_hl(0, "TermCursor", { bg = col, fg = "#000000" })
 
 
 
 			-- Force the guicursor to use the Cursor highlight group in all modes
-
-			vim.opt.guicursor = "n-v-c-sm:block-Cursor,i-ci-ve:ver25-Cursor,r-cr-o:hor20-Cursor"
+			-- without clobbering AlphaHiddenCursor on the MAGI dashboard
+			if vim.bo.filetype ~= "alpha" then
+				vim.opt.guicursor = "n-v-c-sm:block-Cursor,i-ci-ve:ver25-Cursor,r-cr-o:hor20-Cursor"
+			end
 
 		end
 

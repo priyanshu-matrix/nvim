@@ -21,6 +21,20 @@ return {
 			},
 			renderer = {
 				group_empty = true,
+				root_folder_label = function(path)
+					return "◢◤ GEOFRONT // " .. vim.fn.fnamemodify(path, ":t"):upper()
+				end,
+				indent_markers = {
+					enable = true,
+					inline_arrows = true,
+					icons = {
+						corner = "┗",
+						edge = "┃",
+						item = "┣",
+						bottom = "━",
+						none = " ",
+					},
+				},
 				icons = {
 					show = {
 						file = true,

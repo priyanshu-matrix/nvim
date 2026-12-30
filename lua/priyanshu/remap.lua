@@ -47,7 +47,7 @@ local function toggle_terminal()
       col = col,
       row = row,
       style = "minimal",
-      border = "rounded" -- Gives the terminal a nice box outline
+      border = "single",
     })
 
     -- If the buffer isn't a terminal yet, make it one
@@ -89,17 +89,16 @@ vim.o.updatetime = 500
 
 -- 2. Create an autocmd to trigger the float on hover
 vim.api.nvim_create_autocmd("CursorHold", {
-  buffer = bufnr, -- Keeps it isolated to the current buffer
   callback = function()
     -- These options prevent the window from stealing focus
     -- and keep it clean so you can just move your cursor away to close it
     local opts = {
       focusable = false,
       close_events = { "BufLeave", "CursorMoved", "InsertEnter", "FocusLost" },
-      border = 'rounded',
-      source = 'always', -- Shows whether it's from LSP, Lua diagnostics, etc.
-      prefix = ' ',
-      scope = 'cursor',
+      border = "single",
+      source = "if_many",
+      prefix = " ▪ ",
+      scope = "cursor",
     }
     vim.diagnostic.open_float(nil, opts)
   end,
@@ -121,6 +120,22 @@ vim.keymap.set("n", "<leader>tr", function()
 end, { desc = "Rose Pine" })
 
 vim.keymap.set("n", "<leader>th", "<cmd>Themery<CR>", { desc = "Open Themery GUI" })
+
+vim.keymap.set("n", "<leader>te", function()
+	tm.set_theme("evangelion")
+end, { desc = "EVA-01 NERV HQ theme" })
+
+vim.keymap.set("n", "<leader>tm", function()
+	tm.set_theme("evangelion-magi")
+end, { desc = "MAGI Supercomputer CRT theme" })
+
+vim.keymap.set("n", "<leader>ta", function()
+	tm.set_theme("evangelion-unit02")
+end, { desc = "EVA-02 Production Model theme" })
+
+vim.keymap.set("n", "<leader>tc", "<cmd>NervMode<CR>", { desc = "Cycle Evangelion / MAGI modes" })
+vim.keymap.set("n", "<leader>tw", "<cmd>NervHUD<CR>", { desc = "Toggle MAGI tactical winbar" })
+vim.keymap.set("n", "<leader>ts", "<cmd>NervStatus<CR>", { desc = "Open MAGI telemetry & controls HUD" })
 
 -- Open Alpha Dashboard (Home)
 vim.keymap.set("n", "<leader>h", "<cmd>bd | Alpha<CR>", { desc = "Close buffer and open Alpha dashboard" })

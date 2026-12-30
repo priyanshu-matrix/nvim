@@ -13,7 +13,7 @@ return {
 		})
 
 		-- 2. Setup Mason with the modern v2+ API
-		require("mason").setup({ ui = { border = "rounded" } })
+		require("mason").setup({ ui = { border = { "┏", "━", "┓", "┃", "┛", "━", "┗", "┃" } } })
 
 		require("mason-lspconfig").setup({
 			ensure_installed = { "clangd" },
@@ -52,11 +52,11 @@ return {
 				-- Neovim 0.11+ uses `:lsp disable`, falling back to `:LspStop` if on 0.10
 				local cmd = vim.fn.exists(":lsp") == 2 and "lsp disable" or "LspStop"
 				vim.cmd(cmd)
-				vim.notify("LSP disabled", vim.log.levels.WARN)
+				vim.notify("◢◤ UMBILICAL CABLE DISCONNECTED (LSP OFF)", vim.log.levels.WARN)
 			else
 				local cmd = vim.fn.exists(":lsp") == 2 and "lsp enable" or "LspStart"
 				vim.cmd(cmd)
-				vim.notify("LSP enabled", vim.log.levels.INFO)
+				vim.notify("◢◤ UMBILICAL CABLE CONNECTED (LSP ON)", vim.log.levels.INFO)
 			end
 			lsp_enabled = not lsp_enabled
 		end, { desc = "Toggle LSP", silent = true })
