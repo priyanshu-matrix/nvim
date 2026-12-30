@@ -136,6 +136,7 @@ end, { desc = "EVA-02 Production Model theme" })
 vim.keymap.set("n", "<leader>tc", "<cmd>NervMode<CR>", { desc = "Cycle Evangelion / MAGI modes" })
 vim.keymap.set("n", "<leader>tw", "<cmd>NervHUD<CR>", { desc = "Toggle MAGI tactical winbar" })
 vim.keymap.set("n", "<leader>ts", "<cmd>NervStatus<CR>", { desc = "Open MAGI telemetry & controls HUD" })
+vim.keymap.set("n", "<leader>tv", "<cmd>NervSound<CR>", { desc = "Toggle MAGI sound effects" })
 
 -- Open Alpha Dashboard (Home)
 vim.keymap.set("n", "<leader>h", "<cmd>bd | Alpha<CR>", { desc = "Close buffer and open Alpha dashboard" })

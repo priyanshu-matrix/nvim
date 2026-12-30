@@ -1,6 +1,7 @@
 local M = {}
 
 local luv = vim.uv or vim.loop
+local sound = require("priyanshu.evangelion.sound")
 
 local active_session = nil
 
@@ -52,6 +53,13 @@ local function hl_pattern(buf, ns, lnum, line, pat, hl, plain)
 	end
 end
 
+local function stop_session_timer(s)
+	if s and s.timer and not s.timer:is_closing() then
+		s.timer:stop()
+		s.timer:close()
+	end
+end
+
 local function stop_active_session()
 	if not active_session then
 		return
@@ -59,10 +67,8 @@ local function stop_active_session()
 	local s = active_session
 	active_session = nil
 	s.finished = true
-	if s.timer and not s.timer:is_closing() then
-		s.timer:stop()
-		s.timer:close()
-	end
+	stop_session_timer(s)
+	sound.stop_all()
 	if s.win and vim.api.nvim_win_is_valid(s.win) then
 		pcall(vim.api.nvim_win_close, s.win, true)
 	end
@@ -89,6 +95,7 @@ local function evaluate_runner_state(r)
 	local tc_start = has_compile and 2 or 1
 	local tcdata = r.tcdata or {}
 	local total_tcs = math.max(0, #tcdata - (has_compile and 1 or 0))
+	local passed_tcs = 0
 
 	local all_exec_done = true
 	local has_rte = false
@@ -102,7 +109,9 @@ local function evaluate_runner_state(r)
 				all_exec_done = false
 			else
 				local st = tc.status or ""
-				if
+				if st == "CORRECT" or st == "DONE" then
+					passed_tcs = passed_tcs + 1
+				elseif
 					st:match("^RET ")
 					or st:match("^SIG ")
 					or st == "TIMEOUT"
@@ -123,6 +132,7 @@ local function evaluate_runner_state(r)
 		compile_ok = compile_ok,
 		compile_has_warn = compile_has_warn,
 		total_tcs = total_tcs,
+		passed_tcs = passed_tcs,
 		all_exec_done = all_exec_done,
 		has_rte = has_rte,
 		has_wa = has_wa,
@@ -230,15 +240,27 @@ function M.run()
 		orig_win = orig_win,
 		runner = r,
 		finished = false,
+		consensus_reached = false,
+		m3_locked_at = nil,
+		final_elapsed_ms = nil,
 		frame = 0,
 		m1 = { locked = false, kind = "think" },
 		m2 = { locked = false, kind = "think" },
 		m3 = { locked = false, kind = "think" },
-		consensus_locked_at = nil,
 	}
 	active_session = session
 
-	local function finish_and_handoff()
+	local function close_hud_only()
+		if session.finished then
+			return
+		end
+		stop_active_session()
+		if vim.api.nvim_win_is_valid(orig_win) then
+			pcall(vim.api.nvim_set_current_win, orig_win)
+		end
+	end
+
+	local function open_competitest_ui()
 		if session.finished then
 			return
 		end
@@ -254,8 +276,13 @@ function M.run()
 		r:show_ui()
 	end
 
-	vim.keymap.set("n", "q", finish_and_handoff, { buffer = anim_buf, nowait = true, silent = true })
-	vim.keymap.set("n", "<Esc>", finish_and_handoff, { buffer = anim_buf, nowait = true, silent = true })
+	vim.keymap.set("n", "<CR>", open_competitest_ui, { buffer = anim_buf, nowait = true, silent = true })
+	vim.keymap.set("n", "<Space>", open_competitest_ui, { buffer = anim_buf, nowait = true, silent = true })
+	vim.keymap.set("n", "q", close_hud_only, { buffer = anim_buf, nowait = true, silent = true })
+	vim.keymap.set("n", "<Esc>", close_hud_only, { buffer = anim_buf, nowait = true, silent = true })
+	vim.keymap.set("n", "m", function()
+		sound.toggle()
+	end, { buffer = anim_buf, nowait = true, silent = true })
 
 	local function render_frame()
 		if session.finished then
@@ -268,9 +295,15 @@ function M.run()
 
 		session.frame = session.frame + 1
 		local frame = session.frame
-		local elapsed_ms = (luv.hrtime() - start_hr) / 1e6
+		local elapsed_ms = session.final_elapsed_ms or ((luv.hrtime() - start_hr) / 1e6)
 		local st = evaluate_runner_state(r)
 		local flicker_hl = (frame % 2 == 0) and "NervCyan" or "NervOrange"
+
+		if frame == 1 then
+			sound.play("magi_init", 0.42)
+		elseif not session.m3.locked and frame > 2 and frame % 4 == 0 then
+			sound.play("magi_tick", 0.16)
+		end
 
 		-- AI 1: MELCHIOR • 1 [SCIENTIST] — Compiler & Syntax Analysis
 		if not session.m1.locked and st.compile_done and elapsed_ms >= 380 then
@@ -281,6 +314,7 @@ function M.run()
 			else
 				session.m1 = { locked = true, kind = "ok", line1 = "● BUILD   CLEAN", line2 = "[▰▰▰▰▰▰] PASS  " }
 			end
+			sound.play("magi_lock_1", 0.42)
 		elseif not session.m1.locked then
 			local sp = spinners[(frame % #spinners) + 1]
 			local task = m1_tasks[(math.floor(frame / 3) % #m1_tasks) + 1]
@@ -303,6 +337,7 @@ function M.run()
 			else
 				session.m2 = { locked = true, kind = "ok", line1 = "● GUARD   SAFE ", line2 = "[▰▰▰▰▰▰] PASS  " }
 			end
+			sound.play("magi_lock_2", 0.42)
 		elseif not session.m2.locked then
 			local sp = spinners[((frame + 3) % #spinners) + 1]
 			local task = m2_tasks[(math.floor(frame / 3) % #m2_tasks) + 1]
@@ -329,6 +364,8 @@ function M.run()
 			else
 				session.m3 = { locked = true, kind = "ok", line1 = "● ORACLE  MATCH", line2 = "[▰▰▰▰▰▰] PASS  " }
 			end
+			session.m3_locked_at = elapsed_ms
+			sound.play("magi_lock_3", 0.42)
 		elseif not session.m3.locked then
 			local sp = spinners[((frame + 6) % #spinners) + 1]
 			local task = m3_tasks[(math.floor(frame / 3) % #m3_tasks) + 1]
@@ -345,31 +382,49 @@ function M.run()
 		-- Determine center consensus box
 		local consensus_text = " MAGI : DELIBERATING  "
 		local consensus_hl = "NervCyan"
-		local footer_status = "STATUS : 3-CORE NEURAL CONSENSUS IN PROGRESS..."
+		local footer_status = "STATUS : 3-CORE DELIBERATION ACTIVE..."
 
-		if session.m1.locked and session.m2.locked and session.m3.locked then
-			if not session.consensus_locked_at then
-				session.consensus_locked_at = elapsed_ms
+		if session.m1.locked and session.m2.locked and session.m3.locked and session.m3_locked_at and (elapsed_ms - session.m3_locked_at) >= 180 then
+			local just_locked = not session.consensus_reached
+			if just_locked then
+				session.consensus_reached = true
+				session.final_elapsed_ms = elapsed_ms
+				stop_session_timer(session)
+				sound.stop_all()
 			end
 			if (not st.compile_ok) or st.has_rte then
 				consensus_text = " CONSENSUS : REJECTED "
 				consensus_hl = "NervEmergencyBanner"
-				footer_status = "STATUS : BUILD/EXEC FAULT // OPENING TELEMETRY..."
+				footer_status = "STATUS : FAULT DETECTED // VIEW ERRORS"
+				if just_locked then
+					sound.play("magi_rejected", 0.48)
+				end
 			elseif st.has_wa or st.compile_has_warn then
 				consensus_text = " CONSENSUS : DISPUTED "
 				consensus_hl = "NervHazardBanner"
-				footer_status = "STATUS : DISCREPANCY FOUND // OPENING TELEMETRY..."
+				footer_status = "STATUS : OUTPUT DRIFT // INSPECT DIFF"
+				if just_locked then
+					sound.play("magi_disputed", 0.45)
+				end
 			else
 				consensus_text = " CONSENSUS : APPROVED "
 				consensus_hl = "NervGreenBanner"
-				footer_status = "STATUS : 3/3 UNANIMOUS APPROVAL // LAUNCHING UI..."
+				footer_status = "STATUS : 3/3 APPROVED // READY"
+				if just_locked then
+					sound.play("magi_approved", 0.48)
+				end
 			end
 		end
 
 		local target_cell = fit_cell("TARGET : " .. target_name, 40)
 		local comp_cell = fit_cell("COMPILER : " .. compiler_name, 24)
 		local elapsed_str = string.format("ELAPSED : %.2fs", elapsed_ms / 1000)
-		local cases_str = string.format("CASES   : %02d", st.total_tcs)
+		local cases_str
+		if st.all_exec_done and st.compile_ok and st.total_tcs > 0 then
+			cases_str = string.format("CASES   : %02d/%02d", st.passed_tcs, st.total_tcs)
+		else
+			cases_str = string.format("CASES   : %02d", st.total_tcs)
+		end
 
 		local lines = {
 			" ◢◤ FILE:MAGI_SYS // COMPILER DELIBERATION            PRIORITY:AAA ◢◤ ",
@@ -389,7 +444,7 @@ function M.run()
 			" ┃  ┃ " .. fit_cell(session.m1.line1, 16) .. " ┃" .. fit_cell("    " .. cases_str, 22) .. "┃ " .. fit_cell(session.m3.line1, 16) .. " ┃  ┃ ",
 			" ┃  ┃ " .. fit_cell(session.m1.line2, 16) .. " ┃" .. string.rep(" ", 22) .. "┃ " .. fit_cell(session.m3.line2, 16) .. " ┃  ┃ ",
 			" ┃  ┗━━━━━━━━━━━━━━━━━━┛                      ┗━━━━━━━━━━━━━━━━━━┛  ┃ ",
-			" ┃  " .. fit_cell(footer_status, 52) .. "[q] SKIP    ┃ ",
+			" ┃  " .. fit_cell(footer_status, 42) .. "[<CR>] UI  [q] CLOSE  ┃ ",
 			" ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛ ",
 		}
 
@@ -418,7 +473,8 @@ function M.run()
 			hl_pattern(anim_buf, ns, lnum, line, "[WOMAN]", "NervPurple", true)
 			hl_pattern(anim_buf, ns, lnum, line, "◄═══[ LINK ]═══►", "NervHazard", true)
 			hl_pattern(anim_buf, ns, lnum, line, "PRIORITY:AAA", "NervYellow", true)
-			hl_pattern(anim_buf, ns, lnum, line, "[q] SKIP", "NervAmberDim", true)
+			hl_pattern(anim_buf, ns, lnum, line, "[<CR>] UI", "NervGreen", true)
+			hl_pattern(anim_buf, ns, lnum, line, "[q] CLOSE", "NervAmberDim", true)
 		end
 
 		-- Core status lines
@@ -436,16 +492,11 @@ function M.run()
 
 		-- Center consensus plate
 		hl_pattern(anim_buf, ns, 10, lines[11], consensus_text, consensus_hl, true)
-
-		-- Handoff to CompetiTest results UI after brief lock-in hold
-		if session.consensus_locked_at and (elapsed_ms - session.consensus_locked_at) >= 320 then
-			finish_and_handoff()
-		end
 	end
 
 	render_frame()
 	timer:start(
-		0,
+		60,
 		60,
 		vim.schedule_wrap(function()
 			render_frame()

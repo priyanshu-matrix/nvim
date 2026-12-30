@@ -297,6 +297,8 @@ function M.open_status_float()
 		"   <leader>tc  Cycle Evangelion / MAGI units  (:NervMode)",
 		"   <leader>tw  Toggle MAGI tactical winbar    (:NervHUD)",
 		"   <leader>ts  Open this telemetry console    (:NervStatus)",
+		"   <leader>tv  Toggle MAGI sound effects      (:NervSound)",
+		"   <leader>scr MAGI 3-AI compile & run        (:NervCompile)",
 		"   <leader>tt  Toggle transparency",
 		"   <leader>th  Open Themery live preview",
 		"   <leader>h   Return to MAGI dashboard",
@@ -379,7 +381,7 @@ end
 function M.setup()
 	vim.opt.laststatus = 3
 	vim.opt.showmode = false
-	vim.opt.cursorline = true
+	vim.opt.cursorline = false
 	vim.opt.signcolumn = "yes"
 	vim.opt.fillchars:append({
 		vert = "│",
@@ -493,6 +495,9 @@ function M.setup()
 	vim.api.nvim_create_user_command("NervCompile", function()
 		require("priyanshu.evangelion.magi_compile").run()
 	end, { desc = "Compile & run via CompetiTest with MAGI 3-AI animation" })
+	vim.api.nvim_create_user_command("NervSound", function()
+		require("priyanshu.evangelion.sound").toggle()
+	end, { desc = "Toggle MAGI sound effects" })
 end
 
 return M
