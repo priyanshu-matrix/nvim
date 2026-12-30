@@ -420,6 +420,40 @@ function M.setup()
 
 	local augroup = vim.api.nvim_create_augroup("NervMagiHUD", { clear = true })
 
+	-- Signal WezTerm when entering/leaving Neovim for automatic font-size switching
+	local function set_wezterm_user_var(name, val)
+		if not (vim.env.TERM_PROGRAM == "WezTerm" or vim.env.WEZTERM_PANE) then
+			return
+		end
+		if #vim.api.nvim_list_uis() == 0 then
+			return
+		end
+		local b64 = vim.base64.encode(tostring(val))
+		local seq = "\27]1337;SetUserVar=" .. name .. "=" .. b64 .. "\7"
+		if vim.env.TMUX then
+			seq = "\27Ptmux;\27" .. seq .. "\27\\"
+		end
+		pcall(vim.api.nvim_ui_send, seq)
+	end
+
+	vim.api.nvim_create_autocmd({ "VimEnter", "VimResume", "FocusGained" }, {
+		group = augroup,
+		callback = function()
+			set_wezterm_user_var("IS_NVIM", "1")
+		end,
+	})
+
+	vim.api.nvim_create_autocmd({ "VimLeavePre", "VimSuspend" }, {
+		group = augroup,
+		callback = function()
+			set_wezterm_user_var("IS_NVIM", "0")
+		end,
+	})
+
+	if vim.v.vim_did_enter == 1 then
+		set_wezterm_user_var("IS_NVIM", "1")
+	end
+
 	vim.api.nvim_create_autocmd("ColorScheme", {
 		group = augroup,
 		pattern = "*",
