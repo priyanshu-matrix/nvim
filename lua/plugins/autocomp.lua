@@ -14,17 +14,6 @@ return {
 					{ name = "buffer" },
 				},
 
-				window = {
-					completion = {
-						border = "single",
-						winhighlight = "Normal:Pmenu,FloatBorder:FloatBorder,CursorLine:PmenuSel,Search:None",
-					},
-					documentation = {
-						border = "single",
-						winhighlight = "Normal:NormalFloat,FloatBorder:FloatBorder",
-					},
-				},
-
 				mapping = cmp.mapping.preset.insert({
 					["<C-Space>"] = cmp.mapping.complete(),
 

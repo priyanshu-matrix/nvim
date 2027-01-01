@@ -47,7 +47,7 @@ local function toggle_terminal()
       col = col,
       row = row,
       style = "minimal",
-      border = "single",
+      border = "rounded" -- Gives the terminal a nice box outline
     })
 
     -- If the buffer isn't a terminal yet, make it one
@@ -95,10 +95,10 @@ vim.api.nvim_create_autocmd("CursorHold", {
     local opts = {
       focusable = false,
       close_events = { "BufLeave", "CursorMoved", "InsertEnter", "FocusLost" },
-      border = "single",
-      source = "if_many",
-      prefix = " ▪ ",
-      scope = "cursor",
+      border = 'rounded',
+      source = 'always', -- Shows whether it's from LSP, Lua diagnostics, etc.
+      prefix = ' ',
+      scope = 'cursor',
     }
     vim.diagnostic.open_float(nil, opts)
   end,
@@ -134,7 +134,6 @@ vim.keymap.set("n", "<leader>ta", function()
 end, { desc = "EVA-02 Production Model theme" })
 
 vim.keymap.set("n", "<leader>tc", "<cmd>NervMode<CR>", { desc = "Cycle Evangelion / MAGI modes" })
-vim.keymap.set("n", "<leader>tw", "<cmd>NervHUD<CR>", { desc = "Toggle MAGI tactical winbar" })
 vim.keymap.set("n", "<leader>ts", "<cmd>NervStatus<CR>", { desc = "Open MAGI telemetry & controls HUD" })
 vim.keymap.set("n", "<leader>tv", "<cmd>NervSound<CR>", { desc = "Toggle MAGI sound effects" })
 

@@ -43,20 +43,26 @@ return {
 
 		-- Set tactical NERV menu
 		dashboard.section.buttons.val = {
-			nerv_button("e", "▸ INITIALIZE ENTRY PLUG      // NEW BUFFER", ":ene <BAR> startinsert <CR>"),
-			nerv_button("f", "▸ SCAN GEOFRONT ARCHIVES     // FIND FILE", ":Telescope find_files <CR>"),
-			nerv_button("g", "▸ PATTERN BLUE TELEMETRY     // GREP ARCHIVE", ":Telescope live_grep <CR>"),
-			nerv_button("t", "▸ SWITCH EVA / MAGI PALETTE  // THEMERY", ":Themery <CR>"),
-			nerv_button("s", "▸ MAGI DIAGNOSTIC CONSOLE    // SYSTEM HUD", ":NervStatus <CR>"),
-			nerv_button("c", "▸ CENTRAL DOGMA TERMINAL     // NVIM CONFIG", ":e ~/.config/nvim/init.lua <CR>"),
-			nerv_button("q", "▸ EMERGENCY PLUG EJECT       // TERMINATE", ":qa<CR>"),
+			nerv_button("e", "▸ NEW BUFFER", ":ene <BAR> startinsert <CR>"),
+			nerv_button("f", "▸ FIND FILE", ":Telescope find_files <CR>"),
+			nerv_button("g", "▸ GREP ARCHIVE", ":Telescope live_grep <CR>"),
+			nerv_button("t", "▸ THEMERY", ":Themery <CR>"),
+			nerv_button("s", "▸ SYSTEM HUD", ":NervStatus <CR>"),
+			nerv_button("c", "▸ NVIM CONFIG", ":e ~/.config/nvim/init.lua <CR>"),
+			nerv_button("q", "▸ TERMINATE", ":qa<CR>"),
 		}
 
 		-- Set footer
 		local function format_footer()
 			local stats = require("lazy").stats()
 			local ms = (math.floor(stats.startuptime * 100 + 0.5) / 100)
-			return "◢◤ MAGI BOOT COMPLETE │ MODULES: " .. stats.loaded .. "/" .. stats.count .. " ONLINE │ SYNC TIME: " .. ms .. "ms ◢◤"
+			return "◢◤ MAGI BOOT COMPLETE │ MODULES: "
+				.. stats.loaded
+				.. "/"
+				.. stats.count
+				.. " ONLINE │ SYNC TIME: "
+				.. ms
+				.. "ms ◢◤"
 		end
 
 		dashboard.section.footer.val = format_footer()

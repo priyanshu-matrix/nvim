@@ -32,11 +32,6 @@ require("lazy").setup({
 		missing = true,
 		colorscheme = { "evangelion", "tokyonight" },
 	},
-	ui = {
-		border = { "┏", "━", "┓", "┃", "┛", "━", "┗", "┃" },
-		title = " ◢◤ NERV // MODULE REGISTRY (LAZY) ◢◤ ",
-		title_pos = "center",
-	},
 	-- automatically check for plugin updates
 	change_detection = { enabled = true, notify = false },
 	checker = { enabled = true, notify = false },

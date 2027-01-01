@@ -45,7 +45,7 @@ return {
 				left_mouse_command = "buffer %d",
 				middle_mouse_command = nil,
 
-				indicator = { icon = "◢", style = "icon" },
+				indicator = { icon = "▎", style = "icon" },
 				buffer_close_icon = "󰅖",
 				modified_icon = "●",
 				close_icon = "",
@@ -61,7 +61,7 @@ return {
 				diagnostics = "nvim_lsp",
 				diagnostics_update_in_insert = false,
 				diagnostics_indicator = function(count, level)
-					local icon = level:match("error") and "✖ " or "▲ "
+					local icon = level:match("error") and " " or " "
 					return " " .. icon .. count
 				end,
 
@@ -83,9 +83,8 @@ return {
 				offsets = {
 					{
 						filetype = "NvimTree",
-						text = " ◢◤ GEOFRONT // TREE",
+						text = "  WorkDir",
 						text_align = "left",
-						highlight = "NervOrange",
 						separator = true,
 					},
 				},
@@ -131,9 +130,9 @@ return {
 			bar_visible = not bar_visible
 			vim.opt.showtabline = bar_visible and 2 or 0
 			vim.notify(
-				bar_visible and "◢◤ BUFFER HUD: ONLINE" or "◢◤ BUFFER HUD: OFFLINE",
+				bar_visible and "󰓩  Buffer bar ON" or "󰓨  Buffer bar OFF",
 				vim.log.levels.INFO,
-				{ title = "MAGI // BUFFERLINE" }
+				{ title = "Bufferline" }
 			)
 		end
 

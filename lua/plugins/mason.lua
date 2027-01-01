@@ -2,7 +2,6 @@ return {
 	"mason-org/mason.nvim",
 	opts = {
 		ui = {
-			border = { "┏", "━", "┓", "┃", "┛", "━", "┗", "┃" },
 			icons = {
 				package_installed = "✓",
 				package_pending = "➜",

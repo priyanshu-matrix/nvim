@@ -2,11 +2,11 @@ local M = {}
 
 local state_file = vim.fn.stdpath("data") .. "/theme_state"
 
-local CURRENT_PRESET_EPOCH = "nerv-magi-v1"
+local CURRENT_PRESET_EPOCH = "nerv-magi-v2"
 
 local defaults = {
 	colorscheme = "evangelion",
-	transparent = false,
+	transparent = true,
 	-- Separate preferences for each system appearance mode.
 	-- When nil, falls back to `colorscheme` for the first run.
 	dark_theme = "evangelion",
@@ -27,22 +27,26 @@ local transparent_groups = {
 	"Normal",
 	"NormalNC",
 	-- "NormalFloat",
-	"FloatBorder",
+	-- "FloatBorder",
 	-- "FloatTitle",
-	-- "SignColumn",
+	"SignColumn",
+	"FoldColumn",
 	-- "LineNr",
 	-- "CursorLineNr",
 	-- "EndOfBuffer",
-	-- "MsgArea",
+	"MsgArea",
 	-- "StatusLine",
 	-- "StatusLineNC",
-	"NvimTreeNormal",
-	"NvimTreeNormalNC",
-	"TelescopeNormal",
-	"TelescopeBorder",
-	"TelescopePromptBorder",
-	"TelescopeResultsBorder",
-	"TelescopePreviewBorder",
+	-- "NvimTreeNormal",
+	-- "NvimTreeNormalNC",
+	-- "TelescopeNormal",
+	-- "TelescopeBorder",
+	-- "TelescopePromptNormal",
+	-- "TelescopePromptBorder",
+	-- "TelescopeResultsNormal",
+	-- "TelescopeResultsBorder",
+	-- "TelescopePreviewNormal",
+	-- "TelescopePreviewBorder",
 }
 
 function M.apply_transparency()
@@ -169,7 +173,10 @@ function M.load()
 
 		if ok and decoded then
 			if decoded.preset_epoch ~= CURRENT_PRESET_EPOCH then
-				state = vim.deepcopy(defaults)
+				-- Preserve the user's chosen colorscheme while enabling transparency.
+				state = vim.tbl_extend("force", defaults, decoded)
+				state.transparent = true
+				state.preset_epoch = CURRENT_PRESET_EPOCH
 				M.save()
 			else
 				state = vim.tbl_extend("force", defaults, decoded)
